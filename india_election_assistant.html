@@ -1,0 +1,325 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .app { display: flex; flex-direction: column; min-height: 600px; }
+
+  .hero { background: linear-gradient(135deg, #FF9933 0%, #FF9933 33%, #ffffff 33%, #ffffff 66%, #138808 66%); padding: 0; border-radius: var(--border-radius-lg); overflow: hidden; margin-bottom: 1.5rem; position: relative; }
+  .hero-inner { background: rgba(255,255,255,0.88); margin: 4px; border-radius: calc(var(--border-radius-lg) - 2px); padding: 1.5rem; text-align: center; }
+  .hero h1 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .hero p { font-size: 14px; color: var(--color-text-secondary); }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab { padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--color-border-secondary); background: var(--color-background-primary); font-size: 13px; font-weight: 500; cursor: pointer; color: var(--color-text-secondary); transition: all 0.18s; }
+  .tab.active { background: #FF6600; color: #fff; border-color: #FF6600; }
+  .tab:hover:not(.active) { background: var(--color-background-secondary); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before { content: ''; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; background: var(--color-border-secondary); }
+  .tl-item { position: relative; margin-bottom: 1.5rem; }
+  .tl-dot { position: absolute; left: -2rem; top: 4px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; border: 2px solid white; }
+  .tl-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; cursor: pointer; transition: border-color 0.18s; }
+  .tl-card:hover { border-color: var(--color-border-primary); }
+  .tl-card h3 { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .tl-card .tl-meta { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .tl-card p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; display: none; }
+  .tl-card.open p { display: block; }
+  .tl-card .ask-btn { margin-top: 10px; font-size: 12px; padding: 4px 12px; border-radius: 12px; border: 1px solid #FF6600; background: transparent; color: #FF6600; cursor: pointer; display: none; }
+  .tl-card.open .ask-btn { display: inline-block; }
+  .tl-card .ask-btn:hover { background: #FF6600; color: white; }
+
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .step-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; text-align: center; cursor: pointer; transition: all 0.18s; }
+  .step-card:hover { border-color: var(--color-border-primary); background: var(--color-background-secondary); }
+  .step-card .step-icon { width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .step-card h4 { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .step-card p { font-size: 12px; color: var(--color-text-secondary); }
+
+  .quiz-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+  .quiz-q { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1rem; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt { padding: 10px 14px; border-radius: var(--border-radius-md); border: 1.5px solid var(--color-border-secondary); font-size: 13px; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-primary); transition: all 0.18s; text-align: left; }
+  .quiz-opt:hover { border-color: #FF6600; background: #fff5ef; }
+  .quiz-opt.correct { background: #eaf3de; border-color: #639922; color: #3B6D11; }
+  .quiz-opt.wrong { background: #fcebeb; border-color: #E24B4A; color: #A32D2D; }
+  .quiz-feedback { margin-top: 12px; font-size: 13px; padding: 10px 14px; border-radius: var(--border-radius-md); display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-nav { display: flex; gap: 8px; margin-top: 1rem; }
+  .quiz-nav button { padding: 8px 16px; border-radius: var(--border-radius-md); border: 1.5px solid var(--color-border-secondary); background: var(--color-background-primary); font-size: 13px; cursor: pointer; color: var(--color-text-primary); }
+  .quiz-nav button:hover { background: var(--color-background-secondary); }
+  .quiz-progress { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+
+  .chat-wrap { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .chat-msgs { height: 320px; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 12px; background: var(--color-background-secondary); }
+  .msg { max-width: 80%; padding: 10px 14px; border-radius: var(--border-radius-lg); font-size: 13px; line-height: 1.6; }
+  .msg.bot { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); align-self: flex-start; }
+  .msg.user { background: #FF6600; color: white; align-self: flex-end; border-radius: var(--border-radius-lg) var(--border-radius-lg) 4px var(--border-radius-lg); }
+  .msg.loading { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); align-self: flex-start; font-style: italic; }
+  .chat-input-row { display: flex; gap: 8px; padding: 12px; background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-tertiary); }
+  .chat-input-row input { flex: 1; padding: 8px 12px; border-radius: var(--border-radius-md); border: 1px solid var(--color-border-secondary); font-size: 13px; background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .chat-input-row button { padding: 8px 16px; border-radius: var(--border-radius-md); border: none; background: #FF6600; color: white; font-size: 13px; cursor: pointer; font-weight: 500; }
+  .chat-input-row button:hover { background: #e05500; }
+  .quick-chips { display: flex; gap: 6px; padding: 8px 12px; flex-wrap: wrap; background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-tertiary); }
+  .chip { padding: 4px 10px; border-radius: 12px; border: 1px solid var(--color-border-secondary); font-size: 11px; cursor: pointer; color: var(--color-text-secondary); background: var(--color-background-secondary); }
+  .chip:hover { border-color: #FF6600; color: #FF6600; }
+</style>
+
+<h2 class="sr-only">India Election Assistant — interactive guide covering the election process, timeline, and quiz</h2>
+
+<div class="app">
+  <div class="hero">
+    <div class="hero-inner">
+      <h1>India Election Assistant</h1>
+      <p>Learn the election process, timelines & steps — interactively</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('timeline')">Timeline</button>
+    <button class="tab" onclick="switchTab('steps')">How to Vote</button>
+    <button class="tab" onclick="switchTab('quiz')">Quick Quiz</button>
+    <button class="tab" onclick="switchTab('chat')">Ask AI</button>
+  </div>
+
+  <div id="tab-timeline" class="section active">
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#FF9933; color:white;">1</div>
+        <div class="tl-card" onclick="toggleCard(this)">
+          <div class="tl-meta">Step 1 — Months before election</div>
+          <h3>Election Commission announcement</h3>
+          <p>The Election Commission of India (ECI) announces the election schedule, including voting dates for all phases. The Model Code of Conduct (MCC) comes into effect immediately, restricting government freebies and policy announcements.</p>
+          <button class="ask-btn" onclick="event.stopPropagation(); askAI('What is the Model Code of Conduct in Indian elections?')">Ask AI about MCC ↗</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#e05500; color:white;">2</div>
+        <div class="tl-card" onclick="toggleCard(this)">
+          <div class="tl-meta">Step 2 — ~4 weeks before voting</div>
+          <h3>Nomination filing</h3>
+          <p>Candidates file nomination papers before the Returning Officer. Each nomination requires a proposer from the constituency. Security deposits are paid. Candidates must submit affidavits declaring criminal records, assets, and liabilities.</p>
+          <button class="ask-btn" onclick="event.stopPropagation(); askAI('What documents does a candidate need to file a nomination in India?')">Ask AI about nominations ↗</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#138808; color:white;">3</div>
+        <div class="tl-card" onclick="toggleCard(this)">
+          <div class="tl-meta">Step 3 — ~3 weeks before voting</div>
+          <h3>Scrutiny & withdrawal</h3>
+          <p>Nominations are scrutinized. After scrutiny, candidates can withdraw their candidature within a specified window. The final list of candidates is published. Symbols are allotted to candidates by the ECI.</p>
+          <button class="ask-btn" onclick="event.stopPropagation(); askAI('How are election symbols allotted to candidates in India?')">Ask AI about symbols ↗</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#000080; color:white;">4</div>
+        <div class="tl-card" onclick="toggleCard(this)">
+          <div class="tl-meta">Step 4 — Until 48 hrs before polling</div>
+          <h3>Election campaign</h3>
+          <p>Parties and candidates hold rallies, door-to-door campaigns, and media outreach. Paid political advertising is regulated. A campaign silence period begins 48 hours before polling day. Exit polls are banned until voting ends.</p>
+          <button class="ask-btn" onclick="event.stopPropagation(); askAI('What are the campaign spending limits for candidates in Indian elections?')">Ask AI about campaigns ↗</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#FF6600; color:white;">5</div>
+        <div class="tl-card" onclick="toggleCard(this)">
+          <div class="tl-meta">Step 5 — Polling day</div>
+          <h3>Voting</h3>
+          <p>Voters cast votes on Electronic Voting Machines (EVMs). A Voter Verifiable Paper Audit Trail (VVPAT) lets voters verify their vote. Polling typically runs from 7 AM to 6 PM. Security forces are deployed. Voters must carry valid ID proof.</p>
+          <button class="ask-btn" onclick="event.stopPropagation(); askAI('What ID proofs are accepted at polling booths in India?')">Ask AI about voting ↗</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#9333ea; color:white;">6</div>
+        <div class="tl-card" onclick="toggleCard(this)">
+          <div class="tl-meta">Step 6 — After all phases complete</div>
+          <h3>Counting & results</h3>
+          <p>EVM counting takes place at designated counting centres under tight security. Postal ballots are counted first. Candidates or their agents are present. Results are declared constituency by constituency. The winning party or coalition is invited to form the government.</p>
+          <button class="ask-btn" onclick="event.stopPropagation(); askAI('How does the counting process work for Indian general elections?')">Ask AI about counting ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-steps" class="section">
+    <div class="steps-grid">
+      <div class="step-card" onclick="sendPrompt('Explain how to check if I am on the voter list in India')">
+        <div class="step-icon" style="background:#fff3e0;">📋</div>
+        <h4>Check voter list</h4>
+        <p>Verify your name on the electoral roll</p>
+      </div>
+      <div class="step-card" onclick="sendPrompt('How do I register as a new voter in India? What is Form 6?')">
+        <div class="step-icon" style="background:#e8f5e9;">📝</div>
+        <h4>Register to vote</h4>
+        <p>Apply via Form 6 on voter.eci.gov.in</p>
+      </div>
+      <div class="step-card" onclick="sendPrompt('How do I download or get my Voter ID card in India?')">
+        <div class="step-icon" style="background:#e3f2fd;">🪪</div>
+        <h4>Get voter ID</h4>
+        <p>Download EPIC or e-EPIC card</p>
+      </div>
+      <div class="step-card" onclick="sendPrompt('How do I find my polling booth location in India?')">
+        <div class="step-icon" style="background:#fce4ec;">📍</div>
+        <h4>Find your booth</h4>
+        <p>Locate your assigned polling station</p>
+      </div>
+      <div class="step-card" onclick="sendPrompt('What documents do I need to carry to vote in Indian elections?')">
+        <div class="step-icon" style="background:#f3e5f5;">🗂️</div>
+        <h4>Valid ID docs</h4>
+        <p>Know which IDs are accepted</p>
+      </div>
+      <div class="step-card" onclick="sendPrompt('How does an EVM work in Indian elections and what is VVPAT?')">
+        <div class="step-icon" style="background:#e0f7fa;">🖥️</div>
+        <h4>Using the EVM</h4>
+        <p>How to cast your vote on the machine</p>
+      </div>
+    </div>
+    <p style="font-size: 12px; color: var(--color-text-secondary); text-align:center;">Tap any card to ask the AI assistant for details</p>
+  </div>
+
+  <div id="tab-quiz" class="section">
+    <div class="quiz-progress" id="quiz-progress">Question 1 of 6</div>
+    <div class="quiz-card" id="quiz-box"></div>
+    <div class="quiz-nav">
+      <button onclick="nextQuestion()">Next question</button>
+      <button onclick="resetQuiz()">Restart</button>
+    </div>
+  </div>
+
+  <div id="tab-chat" class="section">
+    <div class="chat-wrap">
+      <div class="chat-msgs" id="chat-msgs">
+        <div class="msg bot">Namaste! I'm your India Election Guide. Ask me anything about the election process, voter registration, EVMs, parties, constituencies, or how the government is formed.</div>
+      </div>
+      <div class="quick-chips">
+        <span class="chip" onclick="askAI('How is the Prime Minister chosen after Indian elections?')">How PM is chosen</span>
+        <span class="chip" onclick="askAI('What is NOTA in Indian elections?')">What is NOTA?</span>
+        <span class="chip" onclick="askAI('How many Lok Sabha seats are there and how are they distributed?')">Lok Sabha seats</span>
+        <span class="chip" onclick="askAI('What is the difference between Lok Sabha and Rajya Sabha?')">Lok Sabha vs Rajya Sabha</span>
+        <span class="chip" onclick="askAI('What is the role of the Election Commission of India?')">Election Commission</span>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Ask about Indian elections..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  { q: "Which body conducts general elections in India?", opts: ["Ministry of Home Affairs", "Election Commission of India", "Supreme Court of India", "Lok Sabha Secretariat"], ans: 1, exp: "The Election Commission of India (ECI) is an autonomous constitutional authority responsible for administering election processes in India." },
+  { q: "How many seats are there in the Lok Sabha (House of the People)?", opts: ["250", "543", "790", "545"], ans: 1, exp: "The Lok Sabha has 543 elected seats. Two additional seats were formerly nominated for Anglo-Indians, but this provision was removed in 2020." },
+  { q: "What is the minimum age to vote in Indian elections?", opts: ["16 years", "21 years", "18 years", "25 years"], ans: 2, exp: "The voting age in India is 18 years. This was lowered from 21 to 18 by the 61st Constitutional Amendment in 1989." },
+  { q: "What does VVPAT stand for?", opts: ["Voter Verified Paper Audit Trail", "Voting Verification Process Audit Track", "Verified Voting Paper and Tally", "Voter-Verified Poll Audit Terminal"], ans: 0, exp: "VVPAT (Voter Verifiable Paper Audit Trail) is a method of providing feedback to voters. After pressing a button on the EVM, a paper slip prints showing the candidate and symbol you voted for." },
+  { q: "What is NOTA?", opts: ["National Order of Tallying Accounts", "None of the Above", "New Officeholder Tally Arrangement", "National Ombudsman for Tally Audits"], ans: 1, exp: "NOTA stands for 'None of the Above'. Introduced in 2013, it allows voters to reject all candidates. However, NOTA votes do not affect the outcome — the candidate with the highest votes still wins." },
+  { q: "Which article of the Constitution establishes the Election Commission?", opts: ["Article 156", "Article 324", "Article 112", "Article 280"], ans: 1, exp: "Article 324 of the Indian Constitution vests the superintendence, direction, and control of elections in the Election Commission of India." }
+];
+
+let currentQ = 0;
+let answered = false;
+
+function renderQuiz() {
+  const q = quizData[currentQ];
+  document.getElementById('quiz-progress').textContent = `Question ${currentQ + 1} of ${quizData.length}`;
+  let html = `<div class="quiz-q">${q.q}</div><div class="quiz-opts">`;
+  q.opts.forEach((o, i) => {
+    html += `<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`;
+  });
+  html += `</div><div class="quiz-feedback" id="qfb"></div>`;
+  document.getElementById('quiz-box').innerHTML = html;
+  answered = false;
+}
+
+function answerQuiz(idx) {
+  if (answered) return;
+  answered = true;
+  const q = quizData[currentQ];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts[q.ans].classList.add('correct');
+  if (idx !== q.ans) opts[idx].classList.add('wrong');
+  const fb = document.getElementById('qfb');
+  fb.textContent = q.exp;
+  fb.style.background = idx === q.ans ? '#eaf3de' : '#fcebeb';
+  fb.style.color = idx === q.ans ? '#3B6D11' : '#A32D2D';
+  fb.classList.add('show');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+}
+
+function nextQuestion() {
+  currentQ = (currentQ + 1) % quizData.length;
+  renderQuiz();
+}
+
+function resetQuiz() { currentQ = 0; renderQuiz(); }
+
+renderQuiz();
+
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleCard(el) {
+  el.classList.toggle('open');
+}
+
+const SYSTEM_PROMPT = `You are a friendly, expert guide on the Indian election process. You explain things in simple, clear language suitable for first-time voters and curious citizens. You cover topics like the Election Commission, Lok Sabha, Rajya Sabha, EVMs, VVPAT, voter registration, nomination process, Model Code of Conduct, counting process, government formation, political parties, constituencies, and related topics. Keep answers concise (3-5 sentences) but informative. Use plain language and avoid jargon unless you explain it.`;
+
+let chatHistory = [];
+
+async function askAI(question) {
+  switchTab('chat');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab')[3].classList.add('active');
+  document.getElementById('chat-input').value = question;
+  await sendChat();
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+
+  const msgs = document.getElementById('chat-msgs');
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.textContent = q;
+  msgs.appendChild(userMsg);
+
+  const loadMsg = document.createElement('div');
+  loadMsg.className = 'msg loading';
+  loadMsg.textContent = 'Thinking...';
+  msgs.appendChild(loadMsg);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  chatHistory.push({ role: 'user', content: q });
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(b => b.text || '').join('') || 'Sorry, I could not get a response.';
+    chatHistory.push({ role: 'assistant', content: reply });
+    loadMsg.className = 'msg bot';
+    loadMsg.textContent = reply;
+  } catch (e) {
+    loadMsg.className = 'msg bot';
+    loadMsg.textContent = 'Something went wrong. Please try again.';
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+</script>
